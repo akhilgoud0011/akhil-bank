@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdraw Money | AKHIL BANK</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #060c1a;
+            --accent: #36d9ee;
+            --accent-2: #5b6cf9;
+            --gold: #ffd76a;
+            --success: #22e5a0;
+            --danger: #ff7b89;
+            --muted: #8fa3c4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: radial-gradient(circle at 12% 10%, #122c54 0%, var(--bg-dark) 65%);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Orbs & Coins */
+        .background {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            filter: blur(105px);
+            opacity: 0.24;
+            animation: floatOrb 9s ease-in-out infinite alternate;
+        }
+
+        .orb.one {
+            background: #0891b2;
+            top: -140px;
+            left: -100px;
+        }
+
+        .orb.two {
+            background: #6d28d9;
+            bottom: -150px;
+            right: -100px;
+            animation-delay: -3s;
+        }
+
+        .orb.three {
+            width: 220px;
+            height: 220px;
+            background: #10b981;
+            opacity: 0.12;
+            bottom: 15%;
+            left: 18%;
+            animation-delay: -1.5s;
+        }
+
+        @keyframes floatOrb {
+            to { transform: translate(65px, 55px) scale(1.18); }
+        }
+
+        .bg-coin {
+            position: fixed;
+            font-size: 30px;
+            color: var(--gold);
+            opacity: 0.22;
+            pointer-events: none;
+            z-index: -1;
+            animation: bgCoinFloat 6s ease-in-out infinite;
+        }
+
+        .bg-coin.c1 { top: 10%; right: 14%; }
+        .bg-coin.c2 { bottom: 12%; left: 8%; animation-delay: -2.4s; }
+
+        @keyframes bgCoinFloat {
+            0%, 100% { transform: translateY(0) rotateY(0deg); }
+            50% { transform: translateY(-20px) rotateY(180deg); }
+        }
+
+        /* Main Split Layout */
+        .wrapper {
+            width: 100%;
+            max-width: 1020px;
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            background: rgba(14, 24, 46, 0.84);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow:
+                0 32px 100px rgba(0, 0, 0, 0.58),
+                inset 0 1px 1px rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            animation: cardAppear 0.8s cubic-bezier(0.2, 0.85, 0.25, 1);
+        }
+
+        @keyframes cardAppear {
+            from { opacity: 0; transform: translateY(28px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Left Showcase Panel */
+        .left-panel {
+            padding: 48px 42px;
+            background: linear-gradient(155deg, rgba(18, 36, 68, 0.95), rgba(12, 18, 40, 0.98));
+            border-right: 1px solid rgba(255, 255, 255, 0.07);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .tagline {
+            margin-top: 8px;
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .vault-ring {
+            margin: 44px auto;
+            width: 184px;
+            height: 184px;
+            border-radius: 50%;
+            border: 1px solid rgba(54, 217, 238, 0.32);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: radial-gradient(circle, rgba(54, 217, 238, 0.18), transparent 72%);
+            box-shadow: 0 0 65px rgba(54, 217, 238, 0.14);
+            animation: vaultPulse 3.4s ease-in-out infinite;
+        }
+
+        .vault-ring::after {
+            content: "";
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 1px dashed rgba(255, 215, 106, 0.28);
+            animation: slowSpin 18s linear infinite;
+        }
+
+        .vault-symbol {
+            font-size: 74px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 22px rgba(54, 217, 238, 0.45));
+        }
+
+        @keyframes vaultPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes slowSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .left-panel h1 {
+            font-size: 30px;
+            line-height: 1.3;
+            margin-bottom: 14px;
+            font-weight: 800;
+        }
+
+        .left-panel h1 span {
+            color: var(--accent);
+        }
+
+        .left-panel p {
+            color: var(--muted);
+            font-size: 13.5px;
+            line-height: 1.8;
+        }
+
+        .secure-pill {
+            margin-top: 26px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(34, 229, 160, 0.09);
+            border: 1px solid rgba(34, 229, 160, 0.24);
+            color: var(--success);
+            font-size: 12px;
+            font-weight: 600;
+            width: fit-content;
+        }
+
+        /* Right Form Panel */
+        .right-panel {
+            padding: 48px 42px;
+        }
+
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 500;
+            margin-bottom: 28px;
+            transition: color 0.25s ease, transform 0.25s ease;
+        }
+
+        .back:hover {
+            color: var(--accent);
+            transform: translateX(-3px);
+        }
+
+        .heading {
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .subheading {
+            color: var(--muted);
+            font-size: 13.5px;
+            margin-top: 8px;
+            line-height: 1.65;
+        }
+
+        .balance-card {
+            margin-top: 24px;
+            padding: 18px 20px;
+            border: 1px solid rgba(54, 217, 238, 0.22);
+            background: linear-gradient(125deg, rgba(25, 184, 206, 0.13), rgba(91, 108, 249, 0.12));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .balance-label {
+            font-size: 11px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #a6b9d6;
+            font-weight: 600;
+        }
+
+        .balance-value {
+            font-size: 21px;
+            font-weight: 800;
+            margin-top: 6px;
+            color: #62ebff;
+        }
+
+        .balance-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: rgba(54, 217, 238, 0.14);
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: #c8d6ec;
+            margin: 24px 0 10px;
+        }
+
+        .amount-box {
+            display: flex;
+            align-items: center;
+            background: #081124;
+            border: 1px solid #263a5c;
+            border-radius: 14px;
+            padding: 0 18px;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .amount-box:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 24px rgba(54, 217, 238, 0.16);
+        }
+
+        .currency {
+            color: var(--accent);
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 18px 12px;
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        input::placeholder {
+            color: #4f6382;
+        }
+
+        input::-webkit-inner-spin-button,
+        input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .quick-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .quick-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: var(--muted);
+        }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .clear-btn:hover {
+            text-decoration: underline;
+        }
+
+        .quick-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+            margin-top: 11px;
+        }
+
+        .quick-buttons button {
+            padding: 11px 6px;
+            border: 1px solid #283b5c;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.03);
+            color: #d2e0f5;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-buttons button:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(54, 217, 238, 0.09);
+            transform: translateY(-2px);
+        }
+
+        .note {
+            color: #7c92b4;
+            font-size: 11.5px;
+            margin-top: 14px;
+            line-height: 1.65;
+        }
+
+        .error {
+            color: var(--danger);
+            font-size: 12.5px;
+            font-weight: 500;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+        .withdraw-btn {
+            position: relative;
+            width: 100%;
+            padding: 17px;
+            margin-top: 16px;
+            border: none;
+            border-radius: 13px;
+            background: linear-gradient(100deg, #16bdd6, #576cf2);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(36, 165, 220, 0.28);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .withdraw-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -110%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+            transform: skewX(-25deg);
+            transition: left 0.6s ease;
+        }
+
+        .withdraw-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 38px rgba(36, 165, 220, 0.42);
+        }
+
+        .withdraw-btn:hover:not(:disabled)::before {
+            left: 150%;
+        }
+
+        .withdraw-btn:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        .footer {
+            margin-top: 22px;
+            color: #677b99;
+            font-size: 10.5px;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+
+        /* =========================================================
+           REALISTIC WITHDRAWAL TRANSACTION OVERLAY
+           ========================================================= */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(3, 8, 20, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        .overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 410px;
+            padding: 34px 28px;
+            border-radius: 25px;
+            text-align: center;
+            background: linear-gradient(160deg, rgba(21, 46, 84, 0.95), rgba(10, 20, 40, 0.98));
+            border: 1px solid rgba(54, 217, 238, 0.28);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+            animation: modalIn 0.4s cubic-bezier(0.2, 0.85, 0.25, 1);
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9) translateY(16px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Animated Card & Dispensing Coins */
+        .tx-visual {
+            position: relative;
+            height: 152px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bank-card {
+            width: 240px;
+            height: 128px;
+            border-radius: 16px;
+            padding: 15px 18px;
+            background: linear-gradient(135deg, rgba(54, 217, 238, 0.22), rgba(91, 108, 249, 0.16));
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: left;
+        }
+
+        .bank-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #c2f4ff;
+        }
+
+        .chip {
+            width: 28px;
+            height: 19px;
+            border-radius: 4px;
+            background: linear-gradient(135deg, #ffe38e, #c59224);
+        }
+
+        .dispense-slot {
+            width: 84px;
+            height: 9px;
+            border-radius: 999px;
+            background: #040b17;
+            border: 1px solid rgba(54, 217, 238, 0.45);
+            box-shadow: 0 0 14px rgba(54, 217, 238, 0.35);
+            align-self: flex-end;
+        }
+
+        .bank-card-amount {
+            font-size: 19px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .out-coin {
+            position: absolute;
+            bottom: 34px;
+            right: 84px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff0a8, #eab038 65%, #9c6b12);
+            color: #382200;
+            font-weight: 800;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 18px rgba(255, 215, 106, 0.7);
+            opacity: 0;
+            z-index: 4;
+        }
+
+        .overlay.show .out-coin.c1 {
+            animation: coinDispense 1.3s ease-out infinite;
+        }
+
+        .overlay.show .out-coin.c2 {
+            animation: coinDispense 1.3s ease-out 0.43s infinite;
+        }
+
+        .overlay.show .out-coin.c3 {
+            animation: coinDispense 1.3s ease-out 0.86s infinite;
+        }
+
+        @keyframes coinDispense {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) scale(0.7) rotateY(0deg);
+            }
+            25% {
+                opacity: 1;
+                transform: translate(8px, -16px) scale(1) rotateY(150deg);
+            }
+            80% {
+                opacity: 1;
+                transform: translate(34px, -44px) scale(0.95) rotateY(320deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(48px, -58px) scale(0.6) rotateY(360deg);
+            }
+        }
+
+        .modal h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .modal p {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 12.5px;
+            line-height: 1.7;
+        }
+
+        .tx-steps {
+            margin-top: 18px;
+            text-align: left;
+            background: rgba(5, 14, 28, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 12px 14px;
+        }
+
+        .tx-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12.5px;
+            color: #7c93b5;
+            padding: 5px 0;
+        }
+
+        .tx-step.active {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .tx-step.done {
+            color: var(--success);
+        }
+
+        .dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            flex-shrink: 0;
+        }
+
+        .tx-step.active .dot {
+            border-top-color: transparent;
+            animation: spinDot 0.75s linear infinite;
+        }
+
+        @keyframes spinDot {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 820px) {
+            .wrapper {
+                grid-template-columns: 1fr;
+            }
+            .left-panel {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+                padding: 34px 28px;
+            }
+            .vault-ring {
+                margin: 28px auto;
+                width: 136px;
+                height: 136px;
+            }
+            .vault-symbol {
+                font-size: 54px;
+            }
+            .left-panel h1 {
+                font-size: 24px;
+            }
+            .right-panel {
+                padding: 36px 26px;
+            }
+            .quick-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .bg-coin {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="background">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+</div>
+
+<div class="bg-coin c1">₹</div>
+<div class="bg-coin c2">₹</div>
+
+<div class="wrapper">
+
+    <section class="left-panel">
+        <div>
+            <div class="brand">AKHIL <span>BANK.</span></div>
+            <div class="tagline">BANKING MADE SMARTER</div>
+        </div>
+
+        <div class="vault-ring">
+            <span class="vault-symbol">₹</span>
+        </div>
+
+        <div>
+            <h1>Your money.<br><span>Your control.</span></h1>
+            <p>
+                Withdraw funds securely and conveniently with real-time
+                account verification and instant ledger updates.
+            </p>
+            <div class="secure-pill">✦ Protected Withdrawal Channel</div>
+        </div>
+    </section>
+
+    <section class="right-panel">
+
+        <a class="back" th:href="@{/dashboard}">← Back to Dashboard</a>
+
+        <h2 class="heading">Withdraw Money</h2>
+        <p class="subheading">
+            Enter the amount you want to withdraw from your AKHIL BANK account.
+        </p>
+
+        <div class="balance-card">
+            <div>
+                <div class="balance-label">AVAILABLE BALANCE</div>
+                <div class="balance-value"
+                     id="balanceDisplay"
+                     th:text="${balance != null} ? '₹ ' + ${#numbers.formatDecimal(balance, 1, 'COMMA', 2, 'POINT')} : 'Securely managed'">
+                    Securely managed
+                </div>
+            </div>
+            <span class="balance-tag">INSTANT DEBIT</span>
+        </div>
+         <div th:if="${error}"
+     style="background:#ffe0e0;
+            color:#b00020;
+            padding:15px;
+            border-radius:8px;
+            margin-bottom:20px;"
+     th:text="${error}">
+</div>
+        <form id="withdrawForm" th:action="@{/withdraw}" method="post">
+        <input type="hidden"
+       th:name="${_csrf.parameterName}"
+       th:value="${_csrf.token}">
+       <input type="hidden" name="idempotencyKey" class="idempotency-key">
+
+            <label for="amount">WITHDRAWAL AMOUNT</label>
+
+            <div class="amount-box">
+                <span class="currency">₹</span>
+                <input
+                    type="number"
+                    id="amount"
+                    name="amount"
+                    placeholder="0.00"
+                    min="0.01"
+                    max="10000000"
+                    step="0.01"
+                    required>
+            </div>
+
+            <div class="quick-header">
+                <span class="quick-title">QUICK SELECT</span>
+                <button type="button" class="clear-btn" id="clearBtn">Clear</button>
+            </div>
+
+            <div class="quick-buttons">
+                <button type="button" data-val="500">+ ₹500</button>
+                <button type="button" data-val="1000">+ ₹1,000</button>
+                <button type="button" data-val="2000">+ ₹2,000</button>
+                <button type="button" data-val="5000">+ ₹5,000</button>
+            </div>
+
+            <div class="note">
+                Maximum per withdrawal: ₹10,000,000. Final approval is verified
+                against your live account balance in MySQL.
+            </div>
+
+            <div class="error" id="errorMessage"></div>
+
+            <button type="submit" class="withdraw-btn" id="withdrawBtn">
+                WITHDRAW NOW &nbsp; →
+            </button>
+
+        </form>
+
+        <div class="footer">
+            © 2026 AKHIL BANK · YOUR TRUST, OUR PRIORITY
+        </div>
+
+    </section>
+</div>
+
+<!-- Animated Withdrawal Processing Overlay -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-live="polite">
+    <div class="modal">
+        <div class="tx-visual">
+            <div class="out-coin c1">₹</div>
+            <div class="out-coin c2">₹</div>
+            <div class="out-coin c3">₹</div>
+
+            <div class="bank-card">
+                <div class="bank-card-top">
+                    <span>AKHIL BANK</span>
+                    <div class="chip"></div>
+                </div>
+                <div class="dispense-slot"></div>
+                <div class="bank-card-amount" id="modalAmount">₹ 0.00</div>
+            </div>
+        </div>
+
+        <h2 id="modalTitle">Processing Withdrawal</h2>
+        <p id="modalText">
+            Please wait while we securely process your request. Do not refresh this page.
+        </p>
+
+        <div class="tx-steps">
+            <div class="tx-step active" id="wStep1">
+                <span class="dot"></span>
+                <span>Checking account &amp; available balance</span>
+            </div>
+            <div class="tx-step" id="wStep2">
+                <span class="dot"></span>
+                <span>Authorizing secure debit instruction</span>
+            </div>
+            <div class="tx-step" id="wStep3">
+                <span class="dot"></span>
+                <span>Updating AKHIL BANK ledger</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(() => {
+    const form = document.getElementById("withdrawForm");
+    const amountInput = document.getElementById("amount");
+    const buttons = document.querySelectorAll(".quick-buttons button");
+    const clearBtn = document.getElementById("clearBtn");
+    const errorMessage = document.getElementById("errorMessage");
+    const overlay = document.getElementById("overlay");
+    const withdrawBtn = document.getElementById("withdrawBtn");
+    const modalAmount = document.getElementById("modalAmount");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+
+    const wStep1 = document.getElementById("wStep1");
+    const wStep2 = document.getElementById("wStep2");
+    const wStep3 = document.getElementById("wStep3");
+
+    function formatINR(val) {
+        return "₹ " + Number(val).toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    buttons.forEach(button => {
+        button.addEventListener("click", () => {
+            const current = Number(amountInput.value) || 0;
+            const add = Number(button.dataset.val);
+            amountInput.value = (current + add).toFixed(2);
+            errorMessage.textContent = "";
+            amountInput.focus();
+        });
+    });
+
+    clearBtn.addEventListener("click", () => {
+        amountInput.value = "";
+        errorMessage.textContent = "";
+        amountInput.focus();
+    });
+
+    form.addEventListener("submit", event => {
+        const amount = Number(amountInput.value);
+
+        if (!Number.isFinite(amount) || amount < 0.01 || amount > 10000000) {
+            event.preventDefault();
+            errorMessage.textContent = "Please enter a valid amount between ₹0.01 and ₹10,000,000.";
+            return;
+        }
+
+        event.preventDefault();
+        errorMessage.textContent = "";
+        withdrawBtn.disabled = true;
+        modalAmount.textContent = formatINR(amount);
+        overlay.classList.add("show");
+
+        setTimeout(() => {
+            wStep1.classList.remove("active");
+            wStep1.classList.add("done");
+            wStep1.querySelector(".dot").textContent = "✓";
+
+            wStep2.classList.add("active");
+            modalTitle.textContent = "Verifying Withdrawal";
+            modalText.textContent = "Checking your account balance and authorizing debit...";
+        }, 850);
+
+        setTimeout(() => {
+            wStep2.classList.remove("active");
+            wStep2.classList.add("done");
+            wStep2.querySelector(".dot").textContent = "✓";
+
+            wStep3.classList.add("active");
+            modalTitle.textContent = "Dispatching Funds";
+            modalText.textContent = "Finalizing transaction with AKHIL BANK...";
+        }, 1650);
+
+        setTimeout(() => {
+            wStep3.classList.remove("active");
+            wStep3.classList.add("done");
+            wStep3.querySelector(".dot").textContent = "✓";
+            form.submit();
+        }, 2350);
+    });
+})();
+
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".idempotency-key").forEach(function (field) {
+        field.value = crypto.randomUUID();
+    });
+});
+</script>
+
+
+</body>
+</html>

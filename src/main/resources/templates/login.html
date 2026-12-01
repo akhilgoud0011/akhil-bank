@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKHIL BANK | Customer Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #050b1b, #101d3b, #071426);
+            color: white;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(2px);
+            animation: float 7s ease-in-out infinite;
+        }
+
+        .orb.one {
+            width: 250px;
+            height: 250px;
+            background: #087cff33;
+            top: -70px;
+            left: -60px;
+        }
+
+        .orb.two {
+            width: 300px;
+            height: 300px;
+            background: #00e5ff22;
+            bottom: -100px;
+            right: -70px;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-30px); }
+        }
+
+        .login-card {
+            position: relative;
+            width: 390px;
+            padding: 42px 35px;
+            border: 1px solid #ffffff25;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 20px 60px #00000070;
+            animation: appear 0.9s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(35px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: #42d9ff;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aabbd4;
+            font-size: 13px;
+            margin-bottom: 35px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 27px;
+            font-size: 23px;
+        }
+
+        .form-group {
+            margin-bottom: 21px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #d5e5f7;
+            font-size: 13px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #ffffff25;
+            border-radius: 10px;
+            outline: none;
+            background: #07152c;
+            color: white;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #36dfff;
+            box-shadow: 0 0 14px #00cfff35;
+        }
+
+        input::placeholder {
+            color: #71839e;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            margin-top: 10px;
+            background: linear-gradient(90deg, #087cff, #00d5e9);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px #00cfff55;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #aabbd4;
+            font-size: 13px;
+        }
+
+        a {
+            color: #42d9ff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            color: #71839e;
+            font-size: 11px;
+        }
+
+        @media(max-width: 450px) {
+            .login-card {
+                width: 90%;
+                padding: 35px 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+
+    <div class="login-card">
+
+        <div class="logo">AKHIL BANK</div>
+
+        <p class="subtitle">Secure Banking. Smarter Future.</p>
+
+        <h2>Welcome Back</h2>
+
+        <p class="message"
+           th:if="${param.error}"
+           style="color:#ff7777;">
+            Invalid email or password.
+        </p>
+
+        <p class="message"
+           th:if="${param.logout}"
+           style="color:#45ffb0;">
+            You have logged out successfully.
+        </p>
+
+        <form th:action="@{/login}" method="post">
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email"
+                       name="email"
+                       placeholder="Enter your registered email"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       required>
+            </div>
+
+            <button type="submit" class="login-btn">
+                Sign In
+            </button>
+
+        </form>
+
+        <p class="register-link">
+            Don't have an account?
+            <a th:href="@{/register}">Create Account</a>
+        </p>
+
+        <div class="footer">
+            © 2026 AKHIL BANK. All Rights Reserved.
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKHIL BANK | Error</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #071426, #142b49);
+            font-family: Arial, sans-serif;
+            color: white;
+        }
+
+        .error-card {
+            width: 90%;
+            max-width: 480px;
+            padding: 45px 30px;
+            text-align: center;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 22px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+        }
+
+        .error-icon {
+            font-size: 55px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #d4af37;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #cbd5e1;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        a {
+            display: inline-block;
+            padding: 13px 28px;
+            background: #d4af37;
+            color: #101d35;
+            text-decoration: none;
+            border-radius: 9px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="error-card">
+
+        <div class="error-icon">⚠️</div>
+
+        <h1>Something Went Wrong</h1>
+
+        <p th:text="${error}">
+            An unexpected error occurred.
+        </p>
+
+        <a th:href="@{/dashboard}">Back to Dashboard →</a>
+
+    </div>
+
+</body>
+</html>

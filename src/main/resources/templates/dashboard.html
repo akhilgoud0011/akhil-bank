@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKHIL BANK | Dashboard</title>
+
+<style>
+:root {
+    --bg-dark: #060f1e;
+    --bg-mid: #0c1f3d;
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --accent: #38bdf8;
+    --accent-2: #00e5ff;
+    --primary-grad: linear-gradient(125deg, #0284c7 0%, #0891b2 48%, #06b6d4 100%);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    color: var(--text-main);
+    background: radial-gradient(circle at 15% 15%, #132f5e 0%, var(--bg-dark) 55%),
+                linear-gradient(135deg, var(--bg-dark), var(--bg-mid));
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Ambient animated orbs */
+.orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.28;
+    z-index: 0;
+    pointer-events: none;
+    animation: floatOrb 10s ease-in-out infinite alternate;
+}
+
+.orb-1 {
+    width: 340px;
+    height: 340px;
+    background: #0ea5e9;
+    top: -90px;
+    right: -70px;
+}
+
+.orb-2 {
+    width: 280px;
+    height: 280px;
+    background: #14b8a6;
+    bottom: -80px;
+    left: -60px;
+    animation-delay: -5s;
+}
+
+@keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-25px, 30px) scale(1.12); }
+}
+
+/* Header */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 7%;
+    background: rgba(6, 15, 30, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--card-border);
+}
+
+.brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--primary-grad);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+}
+
+.brand-badge svg {
+    width: 22px;
+    height: 22px;
+    stroke: #fff;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    background: linear-gradient(90deg, #ffffff, var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #6ee7b7;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 10px #10b981;
+    animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.65; }
+}
+
+.logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(239, 68, 68, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.logout:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(239, 68, 68, 0.42);
+    filter: brightness(1.06);
+}
+
+.logout:active {
+    transform: translateY(0);
+}
+
+/* Main container */
+.container {
+    position: relative;
+    z-index: 1;
+    max-width: 1120px;
+    margin: 40px auto 60px;
+    padding: 0 22px;
+}
+
+.stagger {
+    opacity: 0;
+    transform: translateY(22px);
+    animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.16s; }
+.stagger-3 { animation-delay: 0.27s; }
+
+@keyframes fadeUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Welcome bar */
+.welcome {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.welcome h1 {
+    font-size: 31px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    margin-bottom: 6px;
+}
+
+.welcome p {
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+.date-chip {
+    font-size: 13px;
+    color: #cbd5e1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    padding: 8px 14px;
+    border-radius: 10px;
+}
+
+/* Hero Balance Card */
+.balance-card {
+    position: relative;
+    overflow: hidden;
+    padding: 36px;
+    border-radius: 24px;
+    background: var(--primary-grad);
+    box-shadow: 0 20px 45px rgba(2, 132, 199, 0.28);
+    margin-bottom: 36px;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+/* Shimmer sweep */
+.balance-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+        105deg,
+        transparent,
+        rgba(255, 255, 255, 0.24),
+        transparent
+    );
+    transition: left 0.75s ease;
+    pointer-events: none;
+}
+
+.balance-card:hover::before {
+    left: 140%;
+}
+
+.balance-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 26px 55px rgba(2, 132, 199, 0.38);
+}
+
+.balance-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.balance-label {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.card-chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(6px);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.balance {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin: 16px 0 12px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+.balance-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+/* Section title */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.section-title {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.section-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* Action cards grid */
+.actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.action-card {
+    position: relative;
+    padding: 28px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 20px;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.3s ease,
+                background 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.action-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(56, 189, 248, 0.55);
+    background: rgba(255, 255, 255, 0.09);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+}
+
+.icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+    transition: transform 0.3s ease;
+}
+
+.action-card:hover .icon-box {
+    transform: scale(1.08) rotate(-3deg);
+}
+
+.icon-deposit {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.icon-withdraw {
+    background: rgba(251, 191, 36, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.28);
+}
+
+.icon-transactions {
+    background: rgba(56, 189, 248, 0.15);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+}
+.icon-transfer {
+    background: rgba(168, 85, 247, 0.15);
+    color: #c084fc;
+    border: 1px solid rgba(168, 85, 247, 0.28);
+}
+
+.icon-box svg {
+    width: 26px;
+    height: 26px;
+}
+
+.action-card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.action-card p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    flex-grow: 1;
+}
+
+.action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--accent);
+    transition: gap 0.25s ease;
+}
+
+.action-card:hover .action-link {
+    gap: 10px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .status-pill {
+        display: none;
+    }
+
+    .balance {
+        font-size: 32px;
+    }
+
+    .welcome h1 {
+        font-size: 25px;
+    }
+
+    .balance-card {
+        padding: 26px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<header>
+    <div class="brand-wrap">
+        <div class="brand-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10l9-7 9 7v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10z"/>
+                <path d="M9 21V12h6v9"/>
+            </svg>
+        </div>
+        <div class="logo">AKHIL BANK</div>
+    </div>
+
+    <div class="header-right">
+        <div class="status-pill">
+            <span class="status-dot"></span>
+            Session Active
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+        <input type="hidden"
+       th:name="${_csrf.parameterName}"
+       th:value="${_csrf.token}">
+            <button class="logout" type="submit">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Logout
+            </button>
+        </form>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="welcome stagger stagger-1">
+        <div>
+<h1>
+    Welcome back, <span th:text="${customer.fullName}">Customer</span>!
+</h1>
+            <p>Manage your account balance, transfers, and activity securely.</p>
+        </div>
+        <div class="date-chip" id="liveDate">Loading date...</div>
+    </div>
+
+    <div class="balance-card stagger stagger-2">
+        <div class="balance-top">
+            <span class="balance-label">Available Balance</span>
+            <span class="card-chip">Savings Account • INR</span>
+        </div>
+        <!-- Set data-balance to real balance later via Thymeleaf, e.g. th:attr="data-balance=${balance}" -->
+      <div class="balance"
+     id="balanceDisplay"
+     th:attr="data-balance=${accounts[0].balance}"
+     th:text="'₹ ' + ${accounts[0].balance}">
+    ₹ 0.00
+</div>
+        <div class="balance-meta">
+            <span>Protected by 256-bit security</span>
+            <span>Real-time account overview</span>
+        </div>
+    </div>
+     <div class="account-number">
+    Account Number:
+    <span th:text="${accounts[0].accountNumber}">
+        000000000000
+    </span>
+</div>
+    <div class="section-header stagger stagger-3">
+        <h2 class="section-title">Banking Services</h2>
+        <span class="section-sub">Select an action to continue</span>
+    </div>
+
+    
+<div class="actions stagger stagger-3">
+
+    <!-- Deposit -->
+    <div class="action-card" onclick="location.href='/deposit'">
+        <div class="icon-box icon-deposit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <polyline points="19 12 12 19 5 12"/>
+            </svg>
+        </div>
+        <h3>Deposit</h3>
+        <p>Add funds directly into your savings account with instant confirmation.</p>
+        <span class="action-link">Deposit funds →</span>
+    </div>
+
+    <!-- Withdraw -->
+    <div class="action-card" onclick="location.href='/withdraw'">
+        <div class="icon-box icon-withdraw">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5"/>
+                <polyline points="5 12 12 5 19 12"/>
+            </svg>
+        </div>
+        <h3>Withdraw</h3>
+        <p>Withdraw money safely whenever you need it with real-time balance checks.</p>
+        <span class="action-link">Withdraw funds →</span>
+    </div>
+
+    <!-- Transfer -->
+    <div class="action-card" onclick="location.href='/transfer'">
+        <div class="icon-box icon-transfer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 7h14l-4-4"/>
+                <path d="M21 7l-4 4"/>
+                <path d="M17 17H3l4 4"/>
+                <path d="M3 17l4-4"/>
+            </svg>
+        </div>
+        <h3>Transfer</h3>
+        <p>Send money securely to another bank account with instant transaction records.</p>
+        <span class="action-link">Transfer funds →</span>
+    </div>
+
+    <!-- Transactions -->
+    <div class="action-card" onclick="location.href='/transactions'">
+        <div class="icon-box icon-transactions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+        </div>
+        <h3>Transactions</h3>
+        <p>Inspect your complete deposit, withdrawal, and account activity history.</p>
+        <span class="action-link">View statement →</span>
+    </div>
+
+</div>
+<div th:if="${transferReference != null}"
+     style="margin: 15px 0;">
+
+    <a th:href="@{/transfer/receipt(reference=${transferReference})}"
+       style="display:inline-block;
+              background:#d4af37;
+              color:#101d35;
+              padding:14px 24px;
+              border-radius:10px;
+              font-weight:bold;
+              text-decoration:none;">
+
+        ⬇ DOWNLOAD TRANSFER RECEIPT (PDF)
+
+    </a>
+</div>
+
+<div th:if="${error != null}"
+     style="display:block; background:#ffdddd; color:#b00020;
+            padding:15px; margin:20px 0; border-radius:8px;
+            font-weight:bold;"
+     th:text="${error}">
+</div>
+
+</div>
+
+<script>
+// Format current date nicely
+const dateEl = document.getElementById("liveDate");
+if (dateEl) {
+    const now = new Date();
+    dateEl.textContent = now.toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+// Smooth count-up animation for balance
+const balanceEl = document.getElementById("balanceDisplay");
+if (balanceEl) {
+    const target = parseFloat(balanceEl.getAttribute("data-balance")) || 0;
+    const duration = 900;
+    const startTime = performance.now();
+
+    function formatINR(num) {
+        return "₹ " + num.toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    balanceEl.textContent = formatINR(0);
+
+    function animateBalance(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const currentVal = target * eased;
+        balanceEl.textContent = formatINR(currentVal);
+
+        if (progress < 1) {
+            requestAnimationFrame(animateBalance);
+        } else {
+            balanceEl.textContent = formatINR(target);
+        }
+    }
+
+    requestAnimationFrame(animateBalance);
+}
+</script>
+
+</body>
+</html>
