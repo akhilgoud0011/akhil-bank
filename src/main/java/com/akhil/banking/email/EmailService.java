@@ -75,6 +75,17 @@ private void sendWithResend(
 
     try {
 
+        // Clean the API key before using it in an HTTP header
+        String cleanApiKey = resendApiKey == null
+                ? ""
+                : resendApiKey.strip();
+
+        if (cleanApiKey.isEmpty()) {
+            throw new IllegalStateException(
+                    "RESEND_API_KEY is missing");
+        }
+
+        // Prepare JSON payload
         String payload = "{"
                 + "\"from\":\"" + jsonEscape(resendFromEmail) + "\","
                 + "\"to\":[\"" + jsonEscape(to) + "\"],"
@@ -82,28 +93,33 @@ private void sendWithResend(
                 + "\"html\":\"" + jsonEscape(html) + "\""
                 + "}";
 
+        // Build HTTP request
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("https://api.resend.com/emails"))
                 .timeout(Duration.ofSeconds(20))
-                .header("Authorization", "Bearer " + resendApiKey)
+                .header("Authorization", "Bearer " + cleanApiKey)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(
                         payload, StandardCharsets.UTF_8))
                 .build();
 
+        // Send request
         HttpResponse<String> response =
                 RESEND_HTTP_CLIENT.send(
                         request,
                         HttpResponse.BodyHandlers.ofString(
                                 StandardCharsets.UTF_8));
 
+        // Check response
         if (response.statusCode() < 200
                 || response.statusCode() >= 300) {
-            System.err.println(
-        "RESEND HTTP STATUS: " + response.statusCode());
 
-System.err.println(
-        "RESEND RESPONSE BODY: " + response.body());
+            System.err.println(
+                    "RESEND HTTP STATUS: " + response.statusCode());
+
+            System.err.println(
+                    "RESEND RESPONSE BODY: " + response.body());
+
             throw new RuntimeException(
                     "Resend API error: HTTP "
                     + response.statusCode()
@@ -111,15 +127,18 @@ System.err.println(
         }
 
         System.out.println("RESEND EMAIL SENT SUCCESSFULLY");
+        System.out.println("Resend response: " + response.body());
 
     } catch (InterruptedException e) {
 
         Thread.currentThread().interrupt();
-        throw new RuntimeException("Email sending interrupted", e);
+        throw new RuntimeException(
+                "Email sending interrupted", e);
 
     } catch (IOException e) {
 
-        throw new RuntimeException("Resend connection failed", e);
+        throw new RuntimeException(
+                "Resend connection failed", e);
     }
 }
 private String jsonEscape(String value) {
