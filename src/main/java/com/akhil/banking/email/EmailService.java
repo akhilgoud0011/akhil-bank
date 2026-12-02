@@ -99,7 +99,11 @@ private void sendWithResend(
 
         if (response.statusCode() < 200
                 || response.statusCode() >= 300) {
+            System.err.println(
+        "RESEND HTTP STATUS: " + response.statusCode());
 
+System.err.println(
+        "RESEND RESPONSE BODY: " + response.body());
             throw new RuntimeException(
                     "Resend API error: HTTP "
                     + response.statusCode()
