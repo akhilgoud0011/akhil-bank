@@ -108,12 +108,12 @@ String body = emailService.createEmailTemplate(
 );
 
 eventPublisher.publishEvent(
-        new TransactionCompletedEvent(
-                this,
-                email,
-                subject,
-                body
-        )
+    new TransactionCompletedEvent(
+        this,
+        email,
+        subject,
+        body
+    )
 );
 
 return savedTransaction;
