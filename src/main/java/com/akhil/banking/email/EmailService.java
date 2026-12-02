@@ -8,6 +8,13 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 
 @Service
 public class EmailService {
@@ -21,11 +28,30 @@ public class EmailService {
 
 
 public void sendEmail(String to, String subject, String body) {
-	if (!isValidEmail(to)) {
-	    throw new IllegalArgumentException(
-	            "Invalid recipient email address: " + to);
-	}
-	try {
+
+    // Use Resend when an API key is configured
+    if (resendApiKey != null && !resendApiKey.isBlank()) {
+
+        String recipient = resendTestMode
+                ? resendTestRecipient
+                : to;
+
+        if (!isValidEmail(recipient)) {
+            throw new IllegalArgumentException(
+                    "Invalid recipient email address");
+        }
+
+        sendWithResend(recipient, subject, body);
+        return;
+    }
+
+    // Local Gmail SMTP fallback
+    if (!isValidEmail(to)) {
+        throw new IllegalArgumentException(
+                "Invalid recipient email address: " + to);
+    }
+
+    try {
         MimeMessage message = mailSender.createMimeMessage();
 
         MimeMessageHelper helper =
@@ -41,6 +67,102 @@ public void sendEmail(String to, String subject, String body) {
     } catch (Exception e) {
         throw new RuntimeException("Failed to send email", e);
     }
+}
+private void sendWithResend(
+        String to,
+        String subject,
+        String html) {
+
+    try {
+
+        String payload = "{"
+                + "\"from\":\"" + jsonEscape(resendFromEmail) + "\","
+                + "\"to\":[\"" + jsonEscape(to) + "\"],"
+                + "\"subject\":\"" + jsonEscape(subject) + "\","
+                + "\"html\":\"" + jsonEscape(html) + "\""
+                + "}";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("https://api.resend.com/emails"))
+                .timeout(Duration.ofSeconds(20))
+                .header("Authorization", "Bearer " + resendApiKey)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        payload, StandardCharsets.UTF_8))
+                .build();
+
+        HttpResponse<String> response =
+                RESEND_HTTP_CLIENT.send(
+                        request,
+                        HttpResponse.BodyHandlers.ofString(
+                                StandardCharsets.UTF_8));
+
+        if (response.statusCode() < 200
+                || response.statusCode() >= 300) {
+
+            throw new RuntimeException(
+                    "Resend API error: HTTP "
+                    + response.statusCode()
+                    + " - " + response.body());
+        }
+
+        System.out.println("RESEND EMAIL SENT SUCCESSFULLY");
+
+    } catch (InterruptedException e) {
+
+        Thread.currentThread().interrupt();
+        throw new RuntimeException("Email sending interrupted", e);
+
+    } catch (IOException e) {
+
+        throw new RuntimeException("Resend connection failed", e);
+    }
+}
+private String jsonEscape(String value) {
+
+    StringBuilder result = new StringBuilder();
+
+    for (char c : value.toCharArray()) {
+
+        switch (c) {
+            case '"':
+                result.append("\\\"");
+                break;
+
+            case '\\':
+                result.append("\\\\");
+                break;
+
+            case '\b':
+                result.append("\\b");
+                break;
+
+            case '\f':
+                result.append("\\f");
+                break;
+
+            case '\n':
+                result.append("\\n");
+                break;
+
+            case '\r':
+                result.append("\\r");
+                break;
+
+            case '\t':
+                result.append("\\t");
+                break;
+
+            default:
+                if (c < 0x20) {
+                    result.append(String.format("\\u%04x", (int) c));
+                } else {
+                    result.append(c);
+                }
+        }
+    }
+
+    return result.toString();
 }
 
 public String createEmailTemplate(
@@ -209,6 +331,23 @@ public boolean isValidEmail(String email) {
         return false;
     }
 }
+
+@Value("${RESEND_API_KEY:}")
+private String resendApiKey;
+
+@Value("${RESEND_FROM_EMAIL:onboarding@resend.dev}")
+private String resendFromEmail;
+
+@Value("${RESEND_TEST_MODE:true}")
+private boolean resendTestMode;
+
+@Value("${RESEND_TEST_RECIPIENT:delivered@resend.dev}")
+private String resendTestRecipient;
+
+private static final HttpClient RESEND_HTTP_CLIENT =
+        HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
 }
 
 
