@@ -261,32 +261,35 @@ return savedTransaction;
     	    accountRepository.save(sender);
     	    accountRepository.save(receiver);
 
-    	    // Generate reference
-    	    String reference = "AKH" + UUID.randomUUID()
-    	            .toString().replace("-", "").substring(0, 12).toUpperCase();
+    	   // Generate unique references for both transaction records
+String debitReference = "AKH" + UUID.randomUUID()
+        .toString().replace("-", "").substring(0, 12).toUpperCase();
 
-    	    // Sender transaction
-    	    Transaction debit = new Transaction();
-    	    debit.setTransactionType("TRANSFER");
-    	    debit.setAmount(amount);
-    	    debit.setDescription("Money transferred to account " + receiverAccountNumber);
-    	    debit.setReferenceNumber(reference);
-    	    debit.setTransactionDate(new Date());
-    	    debit.setAccount(sender);
+String creditReference = "AKH" + UUID.randomUUID()
+        .toString().replace("-", "").substring(0, 12).toUpperCase();
 
-    	    // Receiver transaction
-    	    Transaction credit = new Transaction();
-    	    credit.setTransactionType("DEPOSIT");
-    	    credit.setAmount(amount);
-    	    credit.setDescription("Money received from account " + sender.getAccountNumber());
-    	    credit.setReferenceNumber(reference);
-    	    credit.setTransactionDate(new Date());
-    	    credit.setAccount(receiver);
+    	   // Sender transaction
+Transaction debit = new Transaction();
+debit.setTransactionType("TRANSFER");
+debit.setAmount(amount);
+debit.setDescription("Money transferred to account " + receiverAccountNumber);
+debit.setReferenceNumber(debitReference);
+debit.setTransactionDate(new Date());
+debit.setAccount(sender);
 
+// Receiver transaction
+Transaction credit = new Transaction();
+credit.setTransactionType("DEPOSIT");
+credit.setAmount(amount);
+credit.setDescription("Money received from account " + sender.getAccountNumber());
+credit.setReferenceNumber(creditReference);
+credit.setTransactionDate(new Date());
+credit.setAccount(receiver);
 
-transactionRepository.save(credit);
-
+// Save both transactions
+Transaction savedCredit = transactionRepository.save(credit);
 Transaction savedDebit = transactionRepository.save(debit);
+
 IdempotencyRecord record = new IdempotencyRecord();
 
 record.setIdempotencyKey(idempotencyKey);
@@ -316,7 +319,7 @@ String senderBody = emailService.createEmailTemplate(
 + "<p><b>To Account:</b> "
 + emailService.maskAccountNumber(receiver.getAccountNumber()) + "</p>"
 + "<p><b>Remaining Balance:</b> Rs. " + sender.getBalance() + "</p>"
-+ "<p><b>Reference Number:</b> " + reference + "</p>"
++ "<p><b>Reference Number:</b> " + debitReference + "</p>"
 + "<p><strong>Transaction Date:</strong> "
 + savedDebit.getTransactionDate() + "</p>"
 );
@@ -361,7 +364,7 @@ String receiverBody = emailService.createEmailTemplate(
 + "<p><b>To Account:</b> "
 + emailService.maskAccountNumber(receiver.getAccountNumber()) + "</p>"
 + "<p><b>Updated Balance:</b> Rs. " + receiver.getBalance() + "</p>"
-+ "<p><b>Reference Number:</b> " + reference + "</p>"
++ "<p><b>Reference Number:</b> " + creditReference + "</p>"
 + "<p><strong>Transaction Date:</strong> "
 + savedDebit.getTransactionDate() + "</p>"
 );
